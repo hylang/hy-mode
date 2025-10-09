@@ -42,6 +42,8 @@
 
 ;;; Code:
 
+(defvar paredit-mode)
+
 (require 'hy-base)
 
 (require 'hy-font-lock)
@@ -102,6 +104,7 @@ Examples:
     (modify-syntax-entry ?\, "_" table)
     (modify-syntax-entry ?\| "_" table)
     (modify-syntax-entry ?\# "_" table)
+    (modify-syntax-entry ?\- "_" table)
 
     ;; Note that @ is a valid symbol token but in almost all usages we would
     ;; rather the symbol for ~@foo to be recognized as foo and not @foo.
@@ -109,6 +112,12 @@ Examples:
 
     table)
   "The `hy-mode' syntax table.")
+
+(defun hy-paredit-setup ()
+  "Make \"paredit-mode\" play nice with `hy-mode'."
+  (when (>= paredit-version 21)
+    (define-key hy-mode-map "{" #'paredit-open-curly)
+    (define-key hy-mode-map "}" #'paredit-close-curly)))
 
 (defconst inferior-hy-mode-syntax-table (copy-syntax-table hy-mode-syntax-table)
   "`inferior-hy-mode' inherits `hy-mode-syntax-table'.")
@@ -289,6 +298,8 @@ commands."
   (hy-mode--setup-syntax)
 
   (hy-mode--support-smartparens)
+
+  (add-hook 'paredit-mode-hook #'hy-paredit-setup)
 
   (when hy-jedhy--enable?
     (hy-mode--setup-jedhy)
